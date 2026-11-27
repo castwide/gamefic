@@ -35,6 +35,16 @@ RSpec.describe Gamefic::Active::Cue do
   end
 
   describe '#output' do
+    it 'freezes the output' do
+      plot = Gamefic::Plot.new
+      player = plot.introduce
+      cue = Gamefic::Active::Cue.new(player, plot.default_scene, plot)
+      cue.start
+      cue.prepare
+      output = cue.output
+      expect(output).to be_frozen
+    end
+
     it 'does not freeze the player queue' do
       plot = Gamefic::Plot.new
       player = plot.introduce
@@ -43,6 +53,22 @@ RSpec.describe Gamefic::Active::Cue do
       cue.prepare
       cue.output
       expect(player.queue).not_to be_frozen
+    end
+
+    context 'with MultipleChoice' do
+      it 'does not freeze props options' do
+        plot = Gamefic::Plot.new
+        player = plot.introduce
+        klass = Class.new(Gamefic::Scene::MultipleChoice) do
+          on_start do |_actor, props|
+            props.options.push '1, 2'
+          end
+        end
+        cue = Gamefic::Active::Cue.new(player, klass, plot)
+        cue.start
+        cue.output
+        expect(cue.props.options).not_to be_frozen
+      end
     end
   end
 end

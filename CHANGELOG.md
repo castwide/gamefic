@@ -1,3 +1,6 @@
+## 4.2.4 - November 26, 2026
+- Cue#output does not freeze data sources
+
 ## 4.2.3 - July 23, 2026
 - Add logger dependency
 - Cue does not freeze actor queue

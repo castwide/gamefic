@@ -86,12 +86,6 @@ module Gamefic
         raw_data.replace data
       end
 
-      def freeze
-        raw_data.freeze
-        raw_data.each_value(&:freeze)
-        super
-      end
-
       def method_missing method, *args
         return raw_data[method] if READER_METHODS.include?(method)
 

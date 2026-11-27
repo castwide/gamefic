@@ -43,9 +43,16 @@ module Gamefic
         scene.finish
       end
 
+      # A frozen snapshout of the current output.
+      #
       # @return [Props::Output]
       def output
-        props&.output.clone.freeze || Props::Output::EMPTY
+        data = props.output
+                    .raw_data
+                    .clone
+                    .transform_values! { |val| val.clone.freeze }
+                    .freeze
+        Props::Output.new(**data).freeze
       end
 
       # @return [Cue]

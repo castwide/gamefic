@@ -8,6 +8,7 @@ module Gamefic
     class MultipleChoice < Base
       use_props_class Props::MultipleChoice
 
+      # @param options [Array<String>]
       def initialize(...)
         super
         props.options.concat(context[:options] || [])
