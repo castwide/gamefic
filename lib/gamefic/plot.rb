@@ -73,21 +73,6 @@ module Gamefic
       "#<#{self.class}>"
     end
 
-    def self.append(chapter, **config)
-      Gamefic.logger.warn "Overwriting existing chapter #{chapter}" if appended_chapter_map.key?(chapter)
-
-      appended_chapter_list.push chapter unless appended_chapter_list.include?(chapter)
-      appended_chapter_map[chapter] = config
-    end
-
-    def self.appended_chapter_map
-      @appended_chapter_map ||= {}
-    end
-
-    def self.appended_chapter_list
-      @appended_chapter_list ||= []
-    end
-
     # Complete a game turn.
     #
     # In addition to running its own applicable conclude blocks, the Plot class
@@ -127,6 +112,35 @@ module Gamefic
 
     def find_and_bind(symbol)
       super + chapters.flat_map { |chap| chap.find_and_bind(symbol) }
+    end
+
+    def self.chapter(chapter, **config)
+      Gamefic.logger.warn "Overwriting existing chapter #{chapter}" if appended_chapter_map.key?(chapter)
+
+      appended_chapter_list.push chapter unless appended_chapter_list.include?(chapter)
+      appended_chapter_map[chapter] = config
+    end
+    class << self
+      alias append chapter
+    end
+
+    def self.appended_chapter_map
+      @appended_chapter_map ||= {}
+    end
+
+    def self.appended_chapter_list
+      @appended_chapter_list ||= []
+    end
+
+    # @!macro plot.bind_from_chapter
+    #   @!method $2
+    #
+    # @param klass [Class<Chapter>]
+    # @param name [Symbol]
+    def self.bind_from_chapter(klass, name)
+      define_method(name) do
+        Proxy::Attr.new(klass, name).fetch(self)
+      end
     end
   end
 end
