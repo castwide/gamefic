@@ -1,3 +1,7 @@
+## 4.2.5 - November 29, 2026
+- Cue resolved named scenes in other narratives
+- Fix included_scripts order in Opal
+
 ## 4.2.4 - November 26, 2026
 - Cue#output does not freeze data sources
 
