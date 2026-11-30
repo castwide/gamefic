@@ -41,7 +41,12 @@ module Gamefic
 
       # @return [Array<Response>]
       def responses_for(*verbs)
-        narrative_set.flat_map { |narr| narr.responses_for(*verbs) }
+        narrative_set.to_a
+                     .reverse
+                     .flat_map { |narr| narr.responses_for(*verbs) }
+                     .reverse
+                     .uniq(&:block)
+                     .reverse
       end
 
       # @return [Array<Syntax>]

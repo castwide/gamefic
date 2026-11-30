@@ -47,6 +47,7 @@ module Gamefic
       #
       # @return [Props::Output]
       def output
+        return Props::Output::EMPTY unless props
         data = props.output
                     .raw_data
                     .clone
@@ -85,13 +86,26 @@ module Gamefic
         #   by symbolic keys can be instances of anonymous classes that cannot
         #   be serialized, so memoizing them breaks snapshots.
         narrative&.prepare(key, actor, props, **context) ||
+          try_actor_narratives ||
           try_unblocked_class ||
           raise("Failed to cue #{key.inspect} in #{narrative.inspect}")
       end
 
       private
 
-      # @return [Scene::Base]
+      # @todo This is a quick and dirty workaround for cues that reference a
+      #   scene by a symbolic name that is defined in a different narrative.
+      #
+      # @return [Scene::Base, nil]
+      def try_actor_narratives
+        actor.narratives.to_a.reverse.each do |narr|
+          found = narr.prepare(key, actor, props, **context)
+          return found if found
+        end
+        nil
+      end
+
+      # @return [Scene::Base, nil]
       def try_unblocked_class
         return unless key.is_a?(Class) && key <= Scene::Base
 

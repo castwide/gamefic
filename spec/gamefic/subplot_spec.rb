@@ -133,4 +133,22 @@ describe Gamefic::Subplot do
     scene = subplot.prepare(Gamefic::Scene::Activity, player, Gamefic::Props::Default.new)
     expect(scene).to be_a(Gamefic::Scene::Activity)
   end
+
+  it 'overrides responses from the host plot' do
+    plot_klass = Class.new(Gamefic::Plot) do
+      respond :from do |actor|
+        actor.tell 'plot'
+      end
+    end
+    subplot_klass = Class.new(Gamefic::Subplot) do
+      respond :from do |actor|
+        actor.tell 'subplot'
+      end
+    end
+    plot = plot_klass.new
+    player = plot.introduce
+    plot.branch subplot_klass, introduce: player
+    player.perform 'from'
+    expect(player.messages).to include('subplot')
+  end
 end
