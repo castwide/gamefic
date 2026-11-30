@@ -1,3 +1,6 @@
+## 4.3.0 - November 30, 2026
+- Plot and chapter integration
+
 ## 4.2.5 - November 29, 2026
 - Cue resolved named scenes in other narratives
 - Fix included_scripts order in Opal
