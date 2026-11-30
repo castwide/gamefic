@@ -78,9 +78,42 @@ module Gamefic
     # @note The class method version of `pick!` returns a proxy, so the error
     #   won't get raised until it gets unproxied in an instance.
     #
+    # @param args [Array]
+    # @return [Proxy::Pick]
     def pick! *args
       Proxy::PickEx.new(*args)
     end
     alias lazy_pick! pick!
+
+    # Lazy pick an entity by its code path.
+    #
+    # @example Reference a constructed entity from a mixin
+    #   module Plugin
+    #     extend Gamefic::Scriptable
+    #     construct :plugin_entity, Gamefic::Entity, name: 'something'
+    #   end
+    #   class MyPlot < Gamefic::Plot
+    #     include Plugin
+    #     respond :use, proxy(:plugin_entity) do |actor|
+    #       actor.tell "You use #{plugin_entity}"
+    #     end
+    #   end
+    #
+    # @example Reference a constructed entity in a chapter
+    #   class MyChapter < Gamefic::Chapter
+    #     construct :chapter_entity, Gamefic::Entity, name: 'something'
+    #   end
+    #   class MyPlot < Gamefic::Plot
+    #     append MyChapter
+    #     respond :use, proxy(MyChapter, :chapter_entity) do |actor, entity|
+    #       actor.tell "You use #{entity}"
+    #     end
+    #   end
+    #
+    # @param [Array<Chapter, Symbol>]
+    # @return [Proxy::Attr]
+    def proxy(*args)
+      Proxy::Attr.new(*args)
+    end
   end
 end

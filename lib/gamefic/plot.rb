@@ -10,7 +10,21 @@ module Gamefic
 
     def initialize
       super
-      @chapters = self.class.appended_chapter_map.map { |chap, config| chap.new(self, **unproxy(config)) }
+      # Initialize chapters one at a time for progressive access
+      @chapters = []
+      # An array and a hash or both necessary because the order of the hash
+      # keys is not guaranteed in Opal
+      self.class.appended_chapter_list.each do |chap|
+        @chapters.push chap.new(self, **unproxy(self.class.appended_chapter_map[chap]))
+      end
+    end
+
+    def entities
+      super.concat chapters.flat_map(&:entities)
+    end
+
+    def proxy(*args)
+      Proxy::Attr.new(*args).fetch(self)
     end
 
     # @param player [Gamefic::Actor]
@@ -62,11 +76,16 @@ module Gamefic
     def self.append(chapter, **config)
       Gamefic.logger.warn "Overwriting existing chapter #{chapter}" if appended_chapter_map.key?(chapter)
 
+      appended_chapter_list.push chapter unless appended_chapter_list.include?(chapter)
       appended_chapter_map[chapter] = config
     end
 
     def self.appended_chapter_map
       @appended_chapter_map ||= {}
+    end
+
+    def self.appended_chapter_list
+      @appended_chapter_list ||= []
     end
 
     # Complete a game turn.
@@ -99,7 +118,7 @@ module Gamefic
     end
 
     def responses_for(*verbs)
-      super + chapters.flat_map { |chap| chap.responses_for(*verbs) }
+      (chapters.reverse.flat_map { |chap| chap.responses_for(*verbs) }) + super
     end
 
     def syntaxes

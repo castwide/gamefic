@@ -31,6 +31,10 @@ module Gamefic
       @concluding
     end
 
+    def branch(...)
+      plot.branch(...)
+    end
+
     def self.bind_from_plot *methods
       methods.flatten.each do |method|
         define_method(method) { plot.send(method) }
