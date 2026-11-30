@@ -13,8 +13,27 @@ module Gamefic
       @chapters = self.class.appended_chapter_map.map { |chap, config| chap.new(self, **unproxy(config)) }
     end
 
+    # @param player [Gamefic::Actor]
+    # @return [Gamefic::Actor]
+    def introduce(player = Gamefic::Actor.new)
+      super.tap do |player|
+        chapters.each { |chapter| chapter.introduce player }
+      end
+    end
+
+    # @param active [Gamefic::Active]
+    # @return [Gamefic::Active]
+    def cast(active)
+      active.narratives.add self
+      chapters.each { |chapter| chapter.cast active }
+      player_set.add active
+      entity_set.add active
+      active
+    end
+
     def uncast(actor)
       subplots.each { |sp| sp.uncast actor }
+      chapters.each { |chapter| chapter.uncast active }
       super
     end
 
