@@ -133,15 +133,16 @@ module Gamefic
     end
 
     # @!macro plot.bind_from_chapter
-    #   @!method $2
-    #   @!method self.$2
+    #   @!method ${-1}
+    #   @!method self.${-1}
     #     @return [Proxy]
     #
     # @param klass [Class<Chapter>]
     # @param name [Symbol]
-    def self.bind_from_chapter(klass, name)
-      define_method(name) { Proxy::Attr.new(klass, name).fetch(self) }
-      define_singleton_method(name) { Proxy::Attr.new(klass, name) }
+    # @param as [Symbol, nil]
+    def self.bind_from_chapter(klass, name, as = nil)
+      define_method(as || name) { Proxy::Attr.new(klass, name).fetch(self) }
+      define_singleton_method(as || name) { Proxy::Attr.new(klass, name) }
     end
   end
 end
