@@ -38,7 +38,10 @@ module Gamefic
     include Syntaxes
 
     def included_scripts
-      ancestors.that_are(Scriptable).uniq
+      # Opal does not filter for unique ancestors (presumably because it can't
+      # guarantee Set ordering), so we need to reverse -> uniq -> reverse them
+      # to maintain the same order as Ruby.
+      ancestors.that_are(Scriptable).reverse.uniq.reverse
     end
   end
 end
