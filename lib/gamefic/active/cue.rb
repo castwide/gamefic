@@ -32,9 +32,11 @@ module Gamefic
 
       # @return [void]
       def start
+        @last_input = actor.last_cue&.props&.input
+        @last_prompt = actor.last_cue&.props&.prompt
+        actor.rotate_cue
         @props = scene.start
         prepare_output
-        actor.rotate_cue
       end
 
       # @return [void]
@@ -115,8 +117,8 @@ module Gamefic
 
       # @return [void]
       def prepare_output
-        props.output.last_input = actor.last_cue&.props&.input
-        props.output.last_prompt = actor.last_cue&.props&.prompt
+        props.output.last_input = @last_input
+        props.output.last_prompt = @last_prompt
       end
     end
   end
