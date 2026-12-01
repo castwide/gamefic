@@ -71,4 +71,30 @@ RSpec.describe Gamefic::Active::Cue do
       end
     end
   end
+
+  it 'handles cues from start blocks' do
+    klass = Class.new(Gamefic::Plot) do
+      introduction { |actor| actor.cue :interim }
+
+      pause :interim do |actor|
+        actor.tell "hmm"
+        actor.cue :ending
+      end
+
+      conclusion(:ending) {}
+    end
+
+    plot = klass.new
+    player = plot.introduce
+    cue1 = player.next_cue
+    cue1.start
+    player.queue.push 'ok'
+    cue1.finish
+    expect(cue1.key).to eq(:interim)
+
+    cue2 = player.next_cue
+    expect(cue2.key).to eq(:ending)
+    cue2.start
+    expect(player.last_input).to eq('ok')
+  end
 end
