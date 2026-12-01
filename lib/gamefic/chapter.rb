@@ -35,11 +35,17 @@ module Gamefic
       plot.branch(...)
     end
 
-    def self.bind_from_plot *methods
-      methods.flatten.each do |method|
-        define_method(method) { plot.send(method) }
-        define_singleton_method(method) { Proxy::Attr.new(method) }
-      end
+    # @!macro chapter.bind_from_plot
+    #   @!method ${-1}
+    #   @!method self.${-1}
+    #     @return [Proxy]
+    #
+    # @param name [Symbol] Plot method name
+    # @param as [Symbol, nil] Optional alias
+    # @return [void]
+    def self.bind_from_plot(name, as = nil)
+      define_method(as || name) { plot.send(name) }
+      define_singleton_method(as || name) { Proxy::Attr.new(name) }
     end
 
     def included_scripts

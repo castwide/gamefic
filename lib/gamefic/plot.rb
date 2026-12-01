@@ -149,9 +149,9 @@ module Gamefic
     #   @!method self.${-1}
     #     @return [Proxy]
     #
-    # @param klass [Class<Chapter>]
-    # @param name [Symbol]
-    # @param as [Symbol, nil]
+    # @param klass [Class<Chapter>] Chapter class
+    # @param name [Symbol] Name of chapter method
+    # @param as [Symbol, nil] Optional alias
     # @return [void]
     def self.bind_from_chapter(klass, name, as = nil)
       define_method(as || name) { Proxy::Attr.new(klass, name).fetch(self) }
