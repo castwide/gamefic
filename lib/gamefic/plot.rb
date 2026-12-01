@@ -12,10 +12,10 @@ module Gamefic
       super
       # Initialize chapters one at a time for progressive access
       @chapters = []
-      # An array and a hash or both necessary because the order of the hash
+      # An array and a hash are both necessary because the order of the hash
       # keys is not guaranteed in Opal
-      self.class.appended_chapter_list.each do |chap|
-        @chapters.push chap.new(self, **unproxy(self.class.appended_chapter_map[chap]))
+      self.class.chapter_list.each do |chap|
+        @chapters.push chap.new(self, **unproxy(self.class.chapter_map[chap]))
       end
     end
 
@@ -114,22 +114,34 @@ module Gamefic
       super + chapters.flat_map { |chap| chap.find_and_bind(symbol) }
     end
 
+    # Append a chapter to the plot.
+    #
+    # @note Only one instance of a chapter class can be appended at a time, so
+    #   previous chapter configurations will be overwritten.
+    #
+    # @param chapter [Class<Chapter>]
     def self.chapter(chapter, **config)
-      Gamefic.logger.warn "Overwriting existing chapter #{chapter}" if appended_chapter_map.key?(chapter)
+      Gamefic.logger.warn "Overwriting existing chapter #{chapter}" if chapter_map.key?(chapter)
 
-      appended_chapter_list.push chapter unless appended_chapter_list.include?(chapter)
-      appended_chapter_map[chapter] = config
+      chapter_list.push chapter unless chapter_list.include?(chapter)
+      chapter_map[chapter] = config
     end
     class << self
       alias append chapter
     end
 
-    def self.appended_chapter_map
-      @appended_chapter_map ||= {}
+    # A hash of chapters and their configurations.
+    #
+    # @return [Hash{Class<Chapter> => Hash{Symbol => Object}}]
+    def self.chapter_map
+      @chapter_map ||= {}
     end
 
-    def self.appended_chapter_list
-      @appended_chapter_list ||= []
+    # A list of appended chapters.
+    #
+    # @return [Array<Class<Chapter>>]
+    def self.chapter_list
+      @chapter_list ||= []
     end
 
     # @!macro plot.bind_from_chapter
@@ -140,6 +152,7 @@ module Gamefic
     # @param klass [Class<Chapter>]
     # @param name [Symbol]
     # @param as [Symbol, nil]
+    # @return [void]
     def self.bind_from_chapter(klass, name, as = nil)
       define_method(as || name) { Proxy::Attr.new(klass, name).fetch(self) }
       define_singleton_method(as || name) { Proxy::Attr.new(klass, name) }
