@@ -84,6 +84,7 @@ RSpec.describe Gamefic::Active::Cue do
       conclusion(:ending) {}
     end
 
+    # The cue in the :interim scene has no effect in the current turn
     plot = klass.new
     player = plot.introduce
     cue1 = player.next_cue
@@ -92,9 +93,11 @@ RSpec.describe Gamefic::Active::Cue do
     cue1.finish
     expect(cue1.key).to eq(:interim)
 
+    # The next cue gets its key from :interim and updates last input/prompt
     cue2 = player.next_cue
     expect(cue2.key).to eq(:ending)
     cue2.start
-    expect(player.last_input).to eq('ok')
+    expect(cue2.output.last_prompt).to eq('Press enter to continue...')
+    expect(cue2.output.last_input).to eq('ok')
   end
 end
