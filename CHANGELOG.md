@@ -1,3 +1,10 @@
+## 4.4.0 - December 3, 2026
+- Plot.chapter and Plot.bind_from_chapter
+- Plot.bind_from_chapter proxy
+- Optional bind_from_chapter alias
+- Cue caches last prompt/input and rotates at top of start
+- Chapter.bind_from_plot aliases
+
 ## 4.3.0 - November 30, 2026
 - Plot and chapter integration
 
